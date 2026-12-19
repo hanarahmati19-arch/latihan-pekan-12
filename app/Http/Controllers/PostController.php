@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StorePostRequest;
 use App\Http\Requests\UpdatePostRequest;
 use App\Models\Post;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -82,6 +83,7 @@ class PostController extends Controller
         }
 
         // Stream the file inline (Filesystem::response() is not part of the contract).
+        /** @var FilesystemAdapter $disk */
         $disk = Storage::disk('local');
         $stream = $disk->readStream($post->file_path);
 
@@ -89,12 +91,15 @@ class PostController extends Controller
             abort(404, 'File tidak ditemukan');
         }
 
+        $mimeType = $disk->mimeType($post->file_path) ?: 'application/octet-stream';
+
         return response()->stream(function () use ($stream): void {
             fpassthru($stream);
             fclose($stream);
         }, 200, [
-            'Content-Type' => 'application/octet-stream',
+            'Content-Type' => $mimeType,
             'Content-Disposition' => 'inline',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

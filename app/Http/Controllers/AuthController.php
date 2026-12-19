@@ -40,7 +40,6 @@ class AuthController extends Controller
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             return response()->json(['message' => 'Email atau password salah'], 401);
         }
-
         $token = $user->createToken('api-token')->plainTextToken;
 
         return response()->json([

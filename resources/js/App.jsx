@@ -140,6 +140,7 @@ function PostCard({ post }) {
     const date = post.created_at
         ? new Date(post.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
         : '';
+    const isImage = /\.(jpe?g|png|gif|webp)$/i.test(post.file_name || '');
 
     return (
         <article className="post-card">
@@ -150,9 +151,16 @@ function PostCard({ post }) {
             <h2>{post.title}</h2>
             <p className="post-content">{post.content}</p>
             {post.file_url && (
-                <a className="attachment-link" href={post.file_url} target="_blank" rel="noreferrer">
-                    <span aria-hidden="true">↗</span> Lampiran: {post.file_name}
-                </a>
+                isImage ? (
+                    <a className="attachment-link attachment-image" href={post.file_url} target="_blank" rel="noreferrer">
+                        <img alt={post.file_name} loading="lazy" src={post.file_url} />
+                        <span><span aria-hidden="true">↗</span> Lihat lampiran: {post.file_name}</span>
+                    </a>
+                ) : (
+                    <a className="attachment-link" href={post.file_url} target="_blank" rel="noreferrer">
+                        <span aria-hidden="true">↗</span> Lampiran: {post.file_name}
+                    </a>
+                )
             )}
         </article>
     );
